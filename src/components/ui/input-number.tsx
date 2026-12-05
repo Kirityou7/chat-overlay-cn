@@ -97,7 +97,7 @@ function InputNumber({
           className='size-8 p-0'
           onClick={handleIncrement}
           disabled={disabled || (max !== undefined && Number(value) >= max)}
-          aria-label='Increment'
+          aria-label='增大数值'
         >
           <IconChevronUp size='1rem' />
         </Button>
@@ -106,7 +106,7 @@ function InputNumber({
           className='size-8 p-0'
           onClick={handleDecrement}
           disabled={disabled || (min !== undefined && Number(value) <= min)}
-          aria-label='Decrement'
+          aria-label='减小数值'
         >
           <IconChevronDown size='1rem' />
         </Button>
@@ -117,7 +117,7 @@ function InputNumber({
           className='size-8 p-0'
           onClick={handleReset}
           disabled={disabled || Number(value) === Number(resetValue)}
-          aria-label='Reset to default'
+          aria-label='恢复默认值'
         >
           <IconRestore size='1rem' />
         </Button>

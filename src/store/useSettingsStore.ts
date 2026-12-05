@@ -11,6 +11,7 @@ interface SettingsState {
   showGiftFree: boolean
   showEntryEffect: boolean
   customCSS: string
+  bilibiliRoom: string
 
   // Server Settings
   serverHost: string
@@ -27,6 +28,7 @@ interface SettingsState {
   setShowGiftFree: (enabled: boolean) => void
   setShowEntryEffect: (enabled: boolean) => void
   setCustomCSS: (css: string) => void
+  setBilibiliRoom: (room: string) => void
   setServerHost: (host: string) => void
   setServerPort: (port: string) => void
   setServerBridgeAuthToken: (password: string) => void
@@ -45,6 +47,7 @@ export const useSettingsStore = create<SettingsState>()(
       showGiftFree: false,
       showEntryEffect: false,
       customCSS: '',
+      bilibiliRoom: '',
       serverHost: 'localhost',
       serverPort: '9696',
       serverBridgeAuthToken: '',
@@ -59,6 +62,7 @@ export const useSettingsStore = create<SettingsState>()(
       setShowGiftFree: showGiftFree => set({ showGiftFree }),
       setShowEntryEffect: showEntryEffect => set({ showEntryEffect }),
       setCustomCSS: customCSS => set({ customCSS }),
+      setBilibiliRoom: bilibiliRoom => set({ bilibiliRoom }),
       setServerHost: serverHost => set({ serverHost }),
       setServerPort: serverPort => set({ serverPort }),
       setServerBridgeAuthToken: serverBridgeAuthToken => set({ serverBridgeAuthToken }),

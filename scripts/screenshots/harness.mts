@@ -195,13 +195,7 @@ async function stage(win: BrowserWindow, shot: Shot): Promise<void> {
 /** Opens Settings from the title bar's menu, with presses as a mouse makes them. */
 async function openSettings(page: WebContents, shot: Shot): Promise<void> {
   press(page, await until(page, `${shot.name}: the title bar's menu button`, centre, '#settings-btn'))
-  const item = await until(
-    page,
-    `${shot.name}: the menu's Settings item`,
-    centre,
-    '[data-slot=dropdown-menu-item]',
-    'Settings'
-  )
+  const item = await until(page, `${shot.name}: the menu's Settings item`, centre, '#settings-menu-item')
   press(page, item)
   await until(page, `${shot.name}: Settings`, centre, '[data-slot=dialog-content]')
 }
@@ -239,11 +233,11 @@ function press(page: WebContents, [x, y]: [number, number]): void {
 }
 
 /**
- * Runs in the page: the centre, in page px, of the first `selector` match whose text is `text`, if given,
- * once it is on screen. Radix holds a menu off screen until it has placed it.
+ * Runs in the page: the centre, in page px, of the first `selector` match once it is on screen.
+ * Radix holds a menu off screen until it has placed it.
  */
-function centre(selector: string, text?: string): [number, number] | null {
-  const el = [...document.querySelectorAll(selector)].find(e => text === undefined || e.textContent?.trim() === text)
+function centre(selector: string): [number, number] | null {
+  const el = document.querySelector(selector)
   if (!el) return null
   const r = el.getBoundingClientRect()
   const [x, y] = [Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2)]

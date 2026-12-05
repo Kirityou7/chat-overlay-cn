@@ -26,25 +26,24 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
       <DialogContent className='bg-bg/90'>
         <DialogHeader>
-          <DialogTitle>About</DialogTitle>
-          <DialogDescription className='sr-only'>About LAPLACE Chat Overlay</DialogDescription>
+          <DialogTitle>关于</DialogTitle>
+          <DialogDescription className='sr-only'>关于 LAPLACE Chat Overlay</DialogDescription>
         </DialogHeader>
 
         <div className='flex flex-col items-center gap-1 text-center'>
           <h2 className='font-bold text-lg'>LAPLACE Chat Overlay</h2>
           <p className='text-fg/60 text-sm'>
-            Version <span className='select-text'>{appVersion}</span>
+            版本 <span className='select-text'>{appVersion}</span>
           </p>
           <p className='text-fg text-sm text-pretty'>
-            A modern, transparent chat overlay application for Bilibili live powered by LAPLACE Event Bridge or LEF
-            Bridge Mode
+            用于哔哩哔哩直播的透明弹幕悬浮窗，支持 LAPLACE Event Bridge 和 LEF 桥接模式。
           </p>
         </div>
 
         <div className='flex justify-center'>
           <Button variant='outline' type='button' onClick={() => window.electronAPI.openExternal(REPOSITORY_URL)}>
             <IconBrandGithub />
-            View on GitHub
+            在 GitHub 上查看
           </Button>
         </div>
 

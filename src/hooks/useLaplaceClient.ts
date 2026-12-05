@@ -9,7 +9,7 @@ export function useLaplaceClient() {
   const clientRef = useRef<LaplaceEventBridgeClient | null>(null)
 
   const { serverHost, serverPort, serverBridgeAuthToken, allowedOrigins } = useSettingsStore()
-  const { setConnectionState, setOnlineUserCount, addMessage, clearMessages } = useRuntimeStore()
+  const { setConnectionState, setOnlineUserCount, addMessage, clearBridgeMessages } = useRuntimeStore()
 
   // Use ref for allowedOrigins to avoid stale closures
   const allowedOriginsRef = useRef(allowedOrigins)
@@ -91,9 +91,17 @@ export function useLaplaceClient() {
       client.offConnectionStateChange(handleConnectionStateChange)
       client.disconnect()
       clientRef.current = null
-      clearMessages()
+      clearBridgeMessages()
     }
-  }, [serverHost, serverPort, serverBridgeAuthToken, setConnectionState, setOnlineUserCount, addMessage, clearMessages])
+  }, [
+    serverHost,
+    serverPort,
+    serverBridgeAuthToken,
+    setConnectionState,
+    setOnlineUserCount,
+    addMessage,
+    clearBridgeMessages,
+  ])
 
   // Return the client instance if needed for direct access
   return clientRef.current

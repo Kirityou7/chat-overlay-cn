@@ -3,7 +3,19 @@
 
 import { contextBridge, ipcRenderer } from 'electron'
 
+import { bilibiliChannels, type BilibiliChatApi } from './bilibili/shared'
+
+const bilibili: BilibiliChatApi = {
+  getAccount: () => ipcRenderer.invoke(bilibiliChannels.account),
+  login: () => ipcRenderer.invoke(bilibiliChannels.login),
+  logout: () => ipcRenderer.invoke(bilibiliChannels.logout),
+  connect: room => ipcRenderer.invoke(bilibiliChannels.connect, room),
+  disconnect: () => ipcRenderer.invoke(bilibiliChannels.disconnect),
+  send: (roomId, message) => ipcRenderer.invoke(bilibiliChannels.send, roomId, message),
+}
+
 contextBridge.exposeInMainWorld('electronAPI', {
+  bilibili,
   setWindowOpacity: (opacity: number) => ipcRenderer.send('set-window-opacity', opacity),
   setAlwaysOnTop: (enabled: boolean) => ipcRenderer.send('set-always-on-top', enabled),
   setClickThrough: (enabled: boolean) => ipcRenderer.send('set-click-through', enabled),

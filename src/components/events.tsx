@@ -8,6 +8,7 @@ import { nf } from '@/utils/number-format'
 import { cn } from '../lib/cn'
 import { useRuntimeStore } from '../store/useRuntimeStore'
 import { useSettingsStore } from '../store/useSettingsStore'
+import { connectionStateLabels } from '../utils/connection-state-labels'
 import { EventLite } from './event-lite'
 import { Button } from './ui/button'
 
@@ -17,10 +18,11 @@ export function ChatEvents() {
   const [isAutoScrollPaused, setIsAutoScrollPaused] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
   const chatEventsRef = useRef<HTMLDivElement>(null)
+  const latestLocalMessage = messages.findLast(event => event.type === 'local-message')
 
   // Auto-scroll to bottom when new messages arrive
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
+  const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
+    messagesEndRef.current?.scrollIntoView({ behavior })
   }
 
   // Handle scroll to bottom button click
@@ -58,6 +60,10 @@ export function ChatEvents() {
       scrollToBottom()
     }
   }, [messages, isAutoScrollPaused])
+
+  useEffect(() => {
+    if (latestLocalMessage) scrollToBottom('instant')
+  }, [latestLocalMessage])
 
   // Add scroll event listener
   useEffect(() => {
@@ -191,7 +197,7 @@ export function ChatEvents() {
   }
 
   return (
-    <>
+    <div className='relative flex min-h-0 flex-1 flex-col'>
       <div
         className={cn(
           'absolute bottom-4 left-1/2 -translate-x-1/2 z-10 transition-opacity duration-200 bg-black/50 rounded-full p-1',
@@ -204,7 +210,7 @@ export function ChatEvents() {
           tint='white'
           type='button'
           id='scroll-to-bottom-btn'
-          title='Scroll to bottom'
+          title='滚动到底部'
           onClick={handleScrollToBottom}
         >
           <IconArrowDownDashed size={20} />
@@ -214,21 +220,19 @@ export function ChatEvents() {
       <div
         id='content'
         className={cn(
-          'h-screen flex flex-col',
+          'flex min-h-0 flex-1 flex-col',
           '[mask-image:linear-gradient(to_bottom,transparent,rgba(0,0,0,0.1)_24px,black_48px,black_100%,transparent)]'
         )}
       >
-        <div id='chat-messages' className='p-2 pt-8 space-y-2 overflow-y-auto scroll-smooth' ref={chatEventsRef}>
+        <div id='chat-messages' className='flex-1 space-y-2 overflow-y-auto scroll-smooth p-2 pt-8' ref={chatEventsRef}>
           {messages.length === 0 ? (
             <div className='text-center py-4 text-white/50'>
               {connectionState === ConnectionState.CONNECTED
-                ? 'Waiting for messages…'
-                : 'Connecting to LAPLACE Event Bridge…'}
+                ? '等待弹幕…'
+                : `LAPLACE Event Bridge ${connectionStateLabels[connectionState]}`}
             </div>
           ) : (
             messages.map(event => {
-              const value = eventValue(event)
-
               // Extra layer to filter unwanted event types
               if (
                 event.type === 'online-rank-update' ||
@@ -238,6 +242,10 @@ export function ChatEvents() {
               ) {
                 return
               }
+
+              const isLocal = event.type === 'local-message'
+              const value = isLocal ? null : eventValue(event)
+              const username = isLocal ? '我（本地）' : 'username' in event ? event.username : undefined
 
               return (
                 <div
@@ -255,23 +263,21 @@ export function ChatEvents() {
                     {'avatar' in event && event.avatar ? (
                       <img
                         src={event.avatar}
-                        alt='avatar'
+                        alt=''
                         className='avatar inline-block mr-1'
                         referrerPolicy='no-referrer'
                       />
                     ) : null}
 
                     {/* Username */}
-                    {'username' in event && event.username ? (
-                      <span className='username truncate min-w-10'>{event.username}</span>
-                    ) : null}
+                    {username && <span className='username truncate min-w-10'>{username}</span>}
 
                     {/* Price */}
                     {value && <span className='price font-medium  tabular-nums'>{value}</span>}
                   </span>
 
                   {/* Content */}
-                  <EventLite data={event} />
+                  {isLocal ? event.message : <EventLite data={event} />}
                 </div>
               )
             })
@@ -279,6 +285,6 @@ export function ChatEvents() {
           <div ref={messagesEndRef} />
         </div>
       </div>
-    </>
+    </div>
   )
 }

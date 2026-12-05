@@ -1,8 +1,11 @@
 import { spawn } from 'node:child_process'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, ipcMain, nativeTheme, shell } from 'electron'
 import started from 'electron-squirrel-startup'
 import { updateElectronApp } from 'update-electron-app'
+
+import { registerBilibiliChat } from './bilibili/main'
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -70,6 +73,10 @@ nativeTheme.themeSource = 'dark'
 
 // Store reference to main window
 let mainWindow: BrowserWindow | null = null
+
+const getOverlayPageUrl = () =>
+  MAIN_WINDOW_VITE_DEV_SERVER_URL ||
+  pathToFileURL(path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`)).href
 
 // While pass-through is on, the chat area lets clicks fall through but the title
 // bar stays live. macOS and Windows get that from `setIgnoreMouseEvents(true,
@@ -201,8 +208,7 @@ const syncClickThrough = () => {
     return
   }
 
-  // Suspended is temporary — a dialog is open — so the sensor is only parked,
-  // not torn down: rebuilding it would spin up a whole renderer process again.
+  // Park the sensor while capturing input to reuse its renderer process.
   if (clickThroughSuspended) {
     applyIgnoreMouseEvents(false)
     titleBarSensor?.hide()
@@ -339,7 +345,7 @@ const registerIpcHandlers = () => {
     setClickThroughEnabled(Boolean(enabled))
   })
 
-  // A title-bar overlay opened or closed; pause pass-through while one is up.
+  // Pause pass-through while a dialog, menu or the composer needs input.
   ipcMain.on('set-click-through-suspended', (_event, suspended) => {
     clickThroughSuspended = Boolean(suspended)
     syncClickThrough()
@@ -391,7 +397,7 @@ const createWindow = () => {
     width: 400,
     height: 800,
     minWidth: 320,
-    minHeight: 64,
+    minHeight: 160,
     transparent: true,
     frame: false,
     alwaysOnTop: false,
@@ -410,11 +416,7 @@ const createWindow = () => {
   disableClickThroughOnEscape()
 
   // Load the app
-  if (MAIN_WINDOW_VITE_DEV_SERVER_URL) {
-    mainWindow.loadURL(MAIN_WINDOW_VITE_DEV_SERVER_URL)
-  } else {
-    mainWindow.loadFile(path.join(__dirname, `../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`))
-  }
+  mainWindow.loadURL(getOverlayPageUrl())
 
   // Open the DevTools.
   // mainWindow.webContents.openDevTools();
@@ -449,6 +451,7 @@ const createWindow = () => {
 app.whenReady().then(() => {
   // Register IPC handlers once
   registerIpcHandlers()
+  registerBilibiliChat(() => mainWindow, getOverlayPageUrl())
 
   // Create initial window
   createWindow()

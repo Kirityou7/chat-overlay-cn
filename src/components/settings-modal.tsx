@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 
 import { useRuntimeStore } from '../store/useRuntimeStore'
 import { useSettingsStore } from '../store/useSettingsStore'
+import { connectionStateLabels } from '../utils/connection-state-labels'
 import { Button } from './ui/button'
 import { Checkbox } from './ui/checkbox'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog'
@@ -148,7 +149,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
     <Dialog open={isOpen} onOpenChange={open => !open && onClose()}>
       <DialogContent className='bg-bg/90'>
         <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
+          <DialogTitle>设置</DialogTitle>
         </DialogHeader>
         <ScrollArea className='-mx-4 -mb-4 h-[calc(100vh-200px)]'>
           <div className='space-y-4 p-4'>
@@ -156,21 +157,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               <div className='flex'>
                 <Checkbox id='always-on-top' checked={alwaysOnTop} onCheckedChange={handleAlwaysOnTopChange} />
                 <Label className='pl-1' htmlFor='always-on-top'>
-                  Always on Top
+                  窗口置顶
                 </Label>
               </div>
-              <p className='text-fg/60 text-sm ml-5'>Keep the overlay window above all other windows</p>
+              <p className='text-fg/60 text-sm ml-5'>让悬浮窗显示在其他窗口上方。</p>
             </div>
 
             <div className='space-y-1'>
               <div className='flex'>
                 <Checkbox id='click-through' checked={clickThrough} onCheckedChange={handleClickThroughChange} />
                 <Label className='pl-1' htmlFor='click-through'>
-                  Click Pass-Through
+                  鼠标穿透
                 </Label>
               </div>
               <p className='text-fg/60 text-sm ml-5'>
-                Make the chat area click-through while keeping the title bar interactive
+                点击可穿过悬浮窗，标题栏仍可操作。可从标题栏菜单选择「输入弹幕」。
               </p>
             </div>
 
@@ -178,10 +179,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
               <div className='flex'>
                 <Checkbox id='show-gift-free' checked={showGiftFree} onCheckedChange={handleShowGiftFreeChange} />
                 <Label className='pl-1' htmlFor='show-gift-free'>
-                  Show Free Gifts
+                  显示免费礼物
                 </Label>
               </div>
-              <p className='text-fg/60 text-sm ml-5'>Display free gifts (silver coins) in the chat overlay</p>
+              <p className='text-fg/60 text-sm ml-5'>在弹幕列表中显示银瓜子礼物。</p>
             </div>
 
             <div className='space-y-1'>
@@ -192,10 +193,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   onCheckedChange={handleShowEntryEffectChange}
                 />
                 <Label className='pl-1' htmlFor='show-entry-effect'>
-                  Show Entry Effects
+                  显示入场特效
                 </Label>
               </div>
-              <p className='text-fg/60 text-sm ml-5'>Display entry effects when VIP users enter the room</p>
+              <p className='text-fg/60 text-sm ml-5'>显示贵宾进入直播间时的入场特效。</p>
             </div>
 
             <div className='space-y-1'>
@@ -206,16 +207,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                   onCheckedChange={handleShowInteractionEventsChange}
                 />
                 <Label className='pl-1' htmlFor='show-interaction-events'>
-                  Show Interaction Events
+                  显示互动事件
                 </Label>
               </div>
               <p className='text-fg/60 text-sm ml-5'>
-                Display interaction events like user entering the room, following, sharing, likes, etc.
+                显示观众进入直播间、关注、分享和点赞等互动。
               </p>
             </div>
 
             <div className='space-y-1'>
-              <Label>Background Opacity</Label>
+              <Label>背景不透明度</Label>
               <div>
                 <Slider
                   min={10}
@@ -234,15 +235,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
             </div>
 
             <div className='space-y-1'>
-              <Label>Event Font Size</Label>
+              <Label>弹幕字号</Label>
               <div>
                 <Slider
                   min={12}
                   max={64}
                   marks={[
-                    { value: 20, label: 'Default' },
-                    { value: 12, label: 'Small' },
-                    { value: 32, label: 'Large' },
+                    { value: 20, label: '默认' },
+                    { value: 12, label: '小' },
+                    { value: 32, label: '大' },
                   ]}
                   value={[baseFontSize]}
                   onValueChange={handleEventFontSizeChange}
@@ -252,24 +253,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
 
             <div className='space-y-1'>
               <Label className='pb-1' htmlFor='custom-css'>
-                Custom CSS
+                自定义 CSS
               </Label>
               <Textarea
                 id='custom-css'
-                placeholder='/* Add your custom CSS here */&#10;.event.message {&#10;  background-color: rgba(0, 255, 0, 0.1);&#10;  border-left: 3px solid #00ff00;&#10;}&#10;&#10;.username {&#10;  color: #ff6b6b !important;&#10;  font-weight: bold;&#10;}'
+                placeholder='/* 在这里添加自定义 CSS */&#10;.event.message {&#10;  background-color: rgba(0, 255, 0, 0.1);&#10;  border-left: 3px solid #00ff00;&#10;}&#10;&#10;.username {&#10;  color: #ff6b6b !important;&#10;  font-weight: bold;&#10;}'
                 value={customCSS}
                 onChange={handleCustomCSSChange}
                 className='font-mono text-sm min-h-30'
               />
               <p className='text-fg/60 text-xs'>
-                Add custom CSS to style the chat overlay. Compatible with LAPLACE Chat templates
+                使用 CSS 自定义悬浮窗样式，兼容 LAPLACE Chat 模板。
               </p>
             </div>
 
-            <h3 className='font-bold'>Server Settings</h3>
+            <h3 className='font-bold'>服务器设置</h3>
             <div className='space-y-1'>
               <Label className='pb-1' htmlFor='server-host'>
-                Server Host
+                服务器地址
               </Label>
               <Input
                 type='text'
@@ -278,12 +279,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 onChange={handleServerHostChange}
                 placeholder='localhost'
               />
-              <p className='text-fg/60 text-sm'>The host address of the LAPLACE Event Bridge server</p>
+              <p className='text-fg/60 text-sm'>LAPLACE Event Bridge 的主机地址。</p>
             </div>
 
             <div className='space-y-1'>
               <Label className='pb-1' htmlFor='server-port'>
-                Server Port
+                服务器端口
               </Label>
               <InputNumber
                 min={1}
@@ -293,41 +294,41 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                 onChange={handleServerPortChange}
                 placeholder='9696'
               />
-              <p className='text-fg/60 text-sm'>The port number of the LAPLACE Event Bridge server</p>
+              <p className='text-fg/60 text-sm'>LAPLACE Event Bridge 的端口号。</p>
             </div>
 
             <div className='space-y-1'>
               <Label className='pb-1' htmlFor='server-bridge-auth-token'>
-                Server Bridge Auth Token
+                服务器认证令牌
               </Label>
               <Input
                 type='password'
                 id='server-bridge-auth-token'
                 value={serverBridgeAuthToken}
                 onChange={handleServerBridgeAuthTokenChange}
-                placeholder='Optional'
+                placeholder='选填'
               />
-              <p className='text-fg/60 text-sm'>Authentication token for the server (if required)</p>
+              <p className='text-fg/60 text-sm'>服务器要求身份验证时填写。</p>
             </div>
 
             <div className='space-y-1'>
               <Label className='pb-1' htmlFor='allowed-origins'>
-                Allowed Rooms
+                允许的直播间
               </Label>
               <Input
                 type='text'
                 id='allowed-origins'
                 value={allowedOrigins}
                 onChange={handleAllowedOriginsChange}
-                placeholder='e.g., 1234, 5678'
+                placeholder='例如 1234, 5678'
               />
               <p className='text-fg/60 text-sm'>
-                Filter events by room numbers (comma-separated). Leave empty to receive events from all rooms.
+                用英文逗号分隔房间号。留空时接收所有直播间的事件。
               </p>
 
               {availableRooms && availableRooms.length > 0 && (
                 <div className='space-y-1 pt-1'>
-                  <p className='text-fg/60 text-sm'>Available rooms on the server. Click to add or remove.</p>
+                  <p className='text-fg/60 text-sm'>可点击下方直播间，添加到列表或从列表移除。</p>
                   <div className='flex flex-wrap gap-1'>
                     {availableRooms.map(room => {
                       const selected = allowedRoomIds.includes(String(room.roomId))
@@ -340,7 +341,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
                           tint={selected ? 'accent' : 'default'}
                           onClick={() => toggleRoom(room.roomId)}
                         >
-                          {room.username || `Room ${room.roomId}`}
+                          {room.username || '直播间'}
                           <span className='opacity-60'>{room.roomId}</span>
                         </Button>
                       )
@@ -352,11 +353,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
 
             <div>
               <p>
-                Connection Status: <strong>{connectionState}</strong>
+                连接状态 <strong>{connectionStateLabels[connectionState]}</strong>
                 <br />
                 {connectionState === ConnectionState.CONNECTED && (
                   <span>
-                    Connected to {serverHost}:{serverPort}
+                    服务器地址 {serverHost}:{serverPort}
                   </span>
                 )}
               </p>
