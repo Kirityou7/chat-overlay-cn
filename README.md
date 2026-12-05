@@ -124,7 +124,7 @@ Linux 上的 `setIgnoreMouseEvents()` 不支持 `forward` 选项。忽略鼠标�
    新功能和较大的行为变更使用 `minor`，修复和小改动使用 `patch`。摘要以 `feat:`、`fix:`、`perf:` 或 `chore:` 开头，后接一句首字母大写、面向用户的英文说明。去掉前缀后的正文会原样进入 `CHANGELOG.md` 和 GitHub Release。CI、文档和不影响用户的重构可省略 changeset。运行 `pnpm exec changeset status` 可查看待发布条目。
 
 2. `master` 上有待发布的 changeset 时，Release 工作流会维护 `chore: version packages` PR，以更新版本号和 `CHANGELOG.md`。如果新版本的界面改动会影响截图，请在合并该 PR 前运行 `pnpm screenshots`。[截图更新说明](docs/screenshots.md)
-3. 合并版本 PR 后，工作流会推送 `v<version>` 标签，触发 Build and Release 工作流。该工作流打包各平台应用，根据更新日志创建 GitHub Release，并附上安装包。macOS 和 Windows 版应用可自动获取更新。
+3. 合并版本 PR 后，工作流会推送 `v<version>` 标签，触发 Build and Release 工作流。该工作流构建 Windows x64 安装包和 Squirrel 更新文件，并附到 GitHub Release。Azure 签名凭据齐全时会签名并发布正式版。未配置凭据时会发布未签名的预览版。
 
 ## 参与贡献
 

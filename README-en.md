@@ -177,10 +177,10 @@ Never bump `version` in `package.json`, push a `v*` tag, or edit
    `CHANGELOG.md`. When the release changes UI the screenshots show, refresh
    them with `pnpm screenshots` before merging it
    ([docs/screenshots.md](docs/screenshots.md)).
-3. Merging that PR tags `v<version>` and creates the GitHub Release from the
-   new changelog entry. The tag triggers Build and Release, which signs every
-   platform and attaches the installers to that release, where macOS and
-   Windows installs pick up the update.
+3. Merging that PR pushes the `v<version>` tag. Build and Release builds the
+   Windows x64 installer and its Squirrel update files, then attaches them to
+   the GitHub Release. The workflow signs the installer when Azure signing is
+   configured and publishes an unsigned pre-release when signing is unset.
 
 ## Contributing
 

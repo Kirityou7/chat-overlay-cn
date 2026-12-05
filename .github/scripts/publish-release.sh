@@ -13,6 +13,10 @@ if ! grep -q '[^[:space:]]' "$notes"; then
   exit 1
 fi
 
+if [ "${WINDOWS_RELEASE_PRERELEASE:-false}" = true ]; then
+  set -- --prerelease "$@"
+fi
+
 # Prints true (draft), false (published) or none. One listing covers published releases and drafts, so a failed
 # request is an error: `gh release view` reports "not found" when either of its two lookups fails.
 release_state() {
