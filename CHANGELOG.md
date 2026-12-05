@@ -1,5 +1,12 @@
 # chat-overlay
 
+## 1.3.0
+
+### Minor Changes
+
+- 0a45ed9: Send danmaku to a Bilibili live room from the overlay
+- 0a45ed9: Add local chat and a Simplified Chinese interface
+
 ## 1.2.5
 
 ### Patch Changes
