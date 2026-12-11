@@ -3,7 +3,7 @@
 
 import { contextBridge, ipcRenderer } from 'electron'
 
-import { bilibiliChannels, type BilibiliChatApi } from './bilibili/shared'
+import { bilibiliChannels, type BilibiliChatApi, type BilibiliChatUpdate } from './bilibili/shared'
 
 const bilibili: BilibiliChatApi = {
   getAccount: () => ipcRenderer.invoke(bilibiliChannels.account),
@@ -12,6 +12,13 @@ const bilibili: BilibiliChatApi = {
   connect: room => ipcRenderer.invoke(bilibiliChannels.connect, room),
   disconnect: () => ipcRenderer.invoke(bilibiliChannels.disconnect),
   send: (roomId, message) => ipcRenderer.invoke(bilibiliChannels.send, roomId, message),
+  onUpdate: callback => {
+    const handler = (_event: Electron.IpcRendererEvent, update: BilibiliChatUpdate) => callback(update)
+    ipcRenderer.on(bilibiliChannels.update, handler)
+    return () => {
+      ipcRenderer.removeListener(bilibiliChannels.update, handler)
+    }
+  },
 }
 
 contextBridge.exposeInMainWorld('electronAPI', {

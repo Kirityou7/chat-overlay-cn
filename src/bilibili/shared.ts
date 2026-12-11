@@ -1,3 +1,5 @@
+import type { Message } from '@laplace.live/chat-sdk'
+
 export const bilibiliChannels = {
   account: 'bilibili:account',
   login: 'bilibili:login',
@@ -5,6 +7,7 @@ export const bilibiliChannels = {
   connect: 'bilibili:connect',
   disconnect: 'bilibili:disconnect',
   send: 'bilibili:send',
+  update: 'bilibili:update',
 } as const
 
 export interface BilibiliAccount {
@@ -16,6 +19,15 @@ export interface BilibiliRoom {
   displayId: number
 }
 
+export interface BilibiliConnection {
+  room: BilibiliRoom
+  receiving: boolean
+}
+
+export type BilibiliChatUpdate =
+  | { type: 'connection'; connection: BilibiliConnection | null }
+  | { type: 'message'; message: Message }
+
 export type BilibiliResult<T> = { ok: true; value: T } | { ok: false; error: string }
 
 export interface BilibiliChatApi {
@@ -25,4 +37,5 @@ export interface BilibiliChatApi {
   connect: (room: string) => Promise<BilibiliResult<BilibiliRoom>>
   disconnect: () => Promise<BilibiliResult<null>>
   send: (roomId: number, message: string) => Promise<BilibiliResult<null>>
+  onUpdate: (callback: (update: BilibiliChatUpdate) => void) => () => void
 }

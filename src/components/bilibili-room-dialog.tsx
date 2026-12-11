@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import type { BilibiliAccount, BilibiliResult, BilibiliRoom } from '../bilibili/shared'
+import type { BilibiliAccount, BilibiliConnection, BilibiliResult } from '../bilibili/shared'
 import { useSettingsStore } from '../store/useSettingsStore'
 import { Button } from './ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from './ui/dialog'
@@ -9,15 +9,14 @@ import { Label } from './ui/label'
 
 interface BilibiliRoomDialogProps {
   open: boolean
-  room: BilibiliRoom | null
+  connection: BilibiliConnection | null
   onClose: () => void
   onClosed: () => void
-  onRoomChange: (room: BilibiliRoom | null) => void
 }
 
 type RoomOperation = 'login' | 'logout' | 'connect' | 'disconnect'
 
-export function BilibiliRoomDialog({ open, room, onClose, onClosed, onRoomChange }: BilibiliRoomDialogProps) {
+export function BilibiliRoomDialog({ open, connection, onClose, onClosed }: BilibiliRoomDialogProps) {
   const savedRoom = useSettingsStore(state => state.bilibiliRoom)
   const saveRoom = useSettingsStore(state => state.setBilibiliRoom)
   const [entry, setEntry] = useState(savedRoom)
@@ -85,8 +84,8 @@ export function BilibiliRoomDialog({ open, room, onClose, onClosed, onRoomChange
         }}
       >
         <DialogHeader className='pr-7'>
-          <DialogTitle>发送到 B 站直播间</DialogTitle>
-          <DialogDescription>登录账号并连接目标房间，即可在悬浮窗发送直播弹幕。</DialogDescription>
+          <DialogTitle>B 站直播间</DialogTitle>
+          <DialogDescription>登录并连接直播间后，可以在悬浮窗收发弹幕。</DialogDescription>
         </DialogHeader>
 
         <div className='space-y-2'>
@@ -99,12 +98,7 @@ export function BilibiliRoomDialog({ open, room, onClose, onClosed, onRoomChange
                 type='button'
                 variant='outline'
                 disabled={working}
-                onClick={() =>
-                  void run('logout', api.logout, () => {
-                    setAccount(null)
-                    onRoomChange(null)
-                  })
-                }
+                onClick={() => void run('logout', api.logout, () => setAccount(null))}
               >
                 退出登录
               </Button>
@@ -139,7 +133,6 @@ export function BilibiliRoomDialog({ open, room, onClose, onClosed, onRoomChange
                 const number = String(nextRoom.displayId)
                 setEntry(number)
                 saveRoom(number)
-                onRoomChange(nextRoom)
                 onClose()
               }
             )
@@ -154,19 +147,20 @@ export function BilibiliRoomDialog({ open, room, onClose, onClosed, onRoomChange
             onChange={event => setEntry(event.target.value)}
             disabled={working}
           />
-          {room && <p className='text-fg/60'>当前发送目标为房间 {room.displayId}。</p>}
+          {connection && (
+            <p className='text-fg/60' role='status'>
+              {connection.receiving
+                ? `已连接直播间 ${connection.room.displayId}。`
+                : `直播间 ${connection.room.displayId} 的弹幕接收已断开，请重新连接。`}
+            </p>
+          )}
           <div className='flex flex-wrap justify-end gap-2'>
-            {room && (
+            {connection && (
               <Button
                 type='button'
                 variant='outline'
                 disabled={operation !== null}
-                onClick={() =>
-                  void run('disconnect', api.disconnect, () => {
-                    onRoomChange(null)
-                    onClose()
-                  })
-                }
+                onClick={() => void run('disconnect', api.disconnect, onClose)}
               >
                 断开直播间
               </Button>
@@ -177,7 +171,11 @@ export function BilibiliRoomDialog({ open, room, onClose, onClosed, onRoomChange
           </div>
         </form>
 
-        {error && <p role='alert' className='break-words text-rose-300'>{error}</p>}
+        {error && (
+          <p role='alert' className='break-words text-rose-300'>
+            {error}
+          </p>
+        )}
       </DialogContent>
     </Dialog>
   )

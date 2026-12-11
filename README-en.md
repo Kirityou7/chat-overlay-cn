@@ -2,7 +2,7 @@
 
 [简体中文](README.md) | English
 
-A modern, transparent chat overlay application for Bilibili live streaming built with Electron, React, and TypeScript. This overlay connects to the LAPLACE Event Bridge to display real-time chat messages, interactions, and viewer engagement metrics.
+A modern, transparent chat overlay application for Bilibili live streaming built with Electron, React, and TypeScript. The overlay connects directly to Bilibili rooms to receive and send chat. It also supports the LAPLACE Event Bridge for chat messages, interactions, and viewer engagement metrics.
 
 <p>
   <img src="screenshots/hero.png" width="400" alt="LAPLACE Chat Overlay showing a live room's chat, with Super Chats and a gift">
@@ -62,15 +62,15 @@ Run the application in development mode:
 pnpm start
 ```
 
-### Sending live chat
+### Receiving and sending live chat
 
 Select the live room button at the bottom of the overlay, sign in through the
 Bilibili login window, and close it. Enter a room number or live room URL and
 connect. Press Enter or use the send button to post to the connected room.
 
-The composer shows the target room and reports the result from Bilibili.
-Disconnect from the room to compose local messages again. To show incoming
-chat from the room, include it in the LAPLACE Event Bridge feed as well.
+Once connected, the overlay displays new chat from the room directly. The composer
+shows the room number and reports the send result from Bilibili. Disconnect from
+the room to compose local messages again.
 
 ### Production Build
 

@@ -12,7 +12,7 @@ import {
 import React, { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
-import type { BilibiliChatApi, BilibiliRoom } from './bilibili/shared'
+import type { BilibiliChatApi } from './bilibili/shared'
 import { AboutModal } from './components/about-modal'
 import { BilibiliRoomDialog } from './components/bilibili-room-dialog'
 import { ChatInput } from './components/chat-input'
@@ -60,7 +60,6 @@ const App: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isComposerFocused, setIsComposerFocused] = useState(false)
   const [isBilibiliRoomOpen, setIsBilibiliRoomOpen] = useState(false)
-  const [bilibiliRoom, setBilibiliRoom] = useState<BilibiliRoom | null>(null)
 
   // Dialogs, the menu and the focused composer need to capture mouse events.
   const overlayInteractive = isSettingsOpen || isAboutOpen || isMenuOpen || isComposerFocused || isBilibiliRoomOpen
@@ -70,10 +69,19 @@ const App: React.FC = () => {
     useSettingsStore()
 
   // Get runtime state from runtime store
-  const { connectionState, onlineUserCount } = useRuntimeStore()
+  const bridgeState = useRuntimeStore(state => state.connectionState)
+  const onlineUserCount = useRuntimeStore(state => state.onlineUserCount)
+  const bilibiliConnection = useRuntimeStore(state => state.bilibiliConnection)
+  const bilibiliRoom = bilibiliConnection?.room ?? null
+  const bilibiliState = bilibiliConnection?.receiving ? ConnectionState.CONNECTED : ConnectionState.DISCONNECTED
+  const connectionState = bilibiliConnection ? bilibiliState : bridgeState
+  const connectionLabel = bilibiliRoom
+    ? `B 站直播间 ${bilibiliRoom.displayId} ${bilibiliConnection?.receiving ? '已连接' : '接收已断开'}`
+    : connectionStateLabels[connectionState]
 
   // Initialize Laplace client
   useLaplaceClient()
+  useEffect(() => window.electronAPI.bilibili.onUpdate(useRuntimeStore.getState().applyBilibiliUpdate), [])
 
   const rootRef = useRef<HTMLDivElement>(null)
   const titleBarRef = useRef<HTMLDivElement>(null)
@@ -190,7 +198,7 @@ const App: React.FC = () => {
           <div className='flex items-center gap-1 text-shadow-xs'>
             <span className='flex items-center gap-1 text-xs font-medium'>
               LAPLACE Chat Overlay
-              {onlineUserCount !== null && (
+              {!bilibiliRoom && onlineUserCount !== null && (
                 <span className='font-normal'>
                   <AnimatedNumber value={onlineUserCount} /> 人在线
                 </span>
@@ -201,8 +209,8 @@ const App: React.FC = () => {
             <div className='flex items-center'>
               <span
                 role='img'
-                aria-label={connectionStateLabels[connectionState]}
-                title={connectionStateLabels[connectionState]}
+                aria-label={connectionLabel}
+                title={connectionLabel}
                 className={cn('size-2 rounded-full bg-red-300 transition-colors', {
                   'bg-emerald-300': connectionState === ConnectionState.CONNECTED,
                   'bg-yellow-300 animate-pulse': connectionState === ConnectionState.CONNECTING,
@@ -311,8 +319,7 @@ const App: React.FC = () => {
 
       <BilibiliRoomDialog
         open={isBilibiliRoomOpen}
-        room={bilibiliRoom}
-        onRoomChange={setBilibiliRoom}
+        connection={bilibiliConnection}
         onClose={() => setIsBilibiliRoomOpen(false)}
         onClosed={() => composerInputRef.current?.focus()}
       />

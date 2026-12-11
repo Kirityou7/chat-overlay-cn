@@ -2,7 +2,7 @@
 
 简体中文 | [English](README-en.md)
 
-LAPLACE Chat Overlay 是一款用于哔哩哔哩直播的透明弹幕悬浮窗，基于 Electron、React 和 TypeScript 开发。应用通过 LAPLACE Event Bridge 实时显示弹幕、直播互动和观众数据。
+LAPLACE Chat Overlay 是一款用于哔哩哔哩直播的透明弹幕悬浮窗，基于 Electron、React 和 TypeScript 开发。应用支持直连 B 站直播间收发弹幕，也可通过 LAPLACE Event Bridge 展示弹幕、直播互动和观众数据。
 
 <p>
   <img src="screenshots/hero.png" width="400" alt="悬浮窗显示直播间弹幕、醒目留言和礼物">
@@ -53,11 +53,11 @@ pnpm install --frozen-lockfile
 pnpm start
 ```
 
-### 发送直播弹幕
+### 收发直播弹幕
 
 点击悬浮窗底部的「直播间」，在 B 站登录窗口完成登录后关闭该窗口。回到悬浮窗输入房间号或直播间链接，点击「连接直播间」。输入弹幕后按 Enter 或点击「发到 B 站」。
 
-底部会显示当前目标房间，发送结果以 B 站的响应为准。要恢复本地弹幕，点击房间号并选择「断开直播间」。要在悬浮窗看到该房间的弹幕，LAPLACE Event Bridge 的接收列表也要包含同一个房间。
+连接成功后，悬浮窗会直接显示该房间新收到的弹幕，底部会显示当前房间号。发送结果以 B 站的响应为准。要恢复本地弹幕，点击房间号并选择「断开直播间」。
 
 ### 打包
 
