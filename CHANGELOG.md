@@ -1,5 +1,11 @@
 # chat-overlay
 
+## 1.3.1
+
+### Patch Changes
+
+- 185946d: Show incoming live chat when connected to a Bilibili room.
+
 ## 1.3.0
 
 ### Minor Changes
